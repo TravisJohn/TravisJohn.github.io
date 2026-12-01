@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yesterday’s Data Isn’t Finished Yet: Late-Arriving Data and the Lookback Window | Travis John Villanueva</title>
+<meta name="description" content="Every run, reload a window that reaches back past the watermark, not just the rows since last time.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Yesterday’s Data Isn’t Finished Yet: Late-Arriving Data and the Lookback Window">
+<meta property="og:description" content="Every run, reload a window that reaches back past the watermark, not just the rows since last time.">
+<meta property="og:url" content="https://travisjohn.github.io/blog/posts/2026-12-02-late-arriving-data-lookback-window.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://travisjohn.github.io/blog/posts/2026-12-02-late-arriving-data-lookback-window.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0c'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%237A68F0' font-family='sans-serif' font-weight='700'>TV</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap nav-inner">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true">TV</span>Travis John Villanueva</a>
+<nav aria-label="Primary"><ul>
+<li><a href="../../#about">About</a></li><li><a href="../../#experience">Experience</a></li><li><a href="../../#projects">Projects</a></li><li><a href="../../portfolio/">Portfolio</a></li><li><a href="../../#skills">Skills</a></li><li><a href="../../#education">Education</a></li><li><a href="../">Blog</a></li><li><a href="../../#contact" class="btn-sm">Contact</a></li>
+</ul></nav></div></header>
+<main id="main">
+<section><div class="wrap prose">
+<a class="backlink" href="../">← All posts</a>
+<p class="post-meta"><time datetime="2026-12-02">2 December 2026</time> · Travis John Villanueva</p>
+<h1>Yesterday’s Data Isn’t Finished Yet: Late-Arriving Data and the Lookback Window</h1>
+<p>Most incremental pipelines start life with the same clever idea. Instead of reloading a whole table every night, keep a note of the latest timestamp you loaded, and next time only fetch rows newer than that. This is the “high watermark” pattern. It’s cheap, it’s quick, and for a while it looks perfect.</p>
+<p>Then one day a total doesn’t match the source, and nobody can work out why.</p>
+<h2>Where the rows go missing</h2>
+<p>The watermark pattern quietly assumes data arrives in the order it happened. Real data doesn’t. A few common ways it turns up late:</p>
+<ul>
+<li><strong>Offline devices.</strong> A mobile app or point-of-sale terminal loses connection and syncs a batch of events hours (or days) later, stamped with the time they really happened.</li>
+<li><strong>Backdated corrections.</strong> Someone fixes a record in the source system and the change is dated to the original transaction.</li>
+<li><strong>Slow upstream jobs.</strong> One feed lands after your load has already run and moved the watermark forward.</li>
+<li><strong>Revised stats.</strong> In my NBA side project, box score numbers occasionally get corrected after a game. If I’d only ever loaded “new” games, my history would hang on to the old figures for good.</li>
+</ul>
+<p>In every case the late row has an event time <em>behind</em> the watermark, so the next run walks straight past it. No error, no warning, just a number that’s slightly wrong forever.</p>
+<h2>The fix: a lookback window</h2>
+<p>The approach I lean on now is simple. Every run, reload a window that reaches back past the watermark, not just the rows since last time. For example (illustrative SQL, not from a real system):</p>
+<pre><code>SELECT *
+FROM source.events
+WHERE updated_at &gt;= TIMESTAMP_SUB(@last_watermark, INTERVAL 3 DAY)</code></pre>
+<p>Then <strong>merge</strong> those rows into the target on a business key rather than appending them. That’s what makes the overlap safe: rows you’ve already loaded are updated in place, and late ones get inserted. It’s the same idea as <a href="2026-11-04-what-happens-if-it-runs-twice.html">my earlier post on safe reruns</a>. If a pipeline can’t handle seeing the same row twice, a lookback window will fill it with duplicates.</p>
+<h2>Two timestamps, not one</h2>
+<p>The other habit that helps is keeping two separate times on every row:</p>
+<ol>
+<li><strong>Event time:</strong> when the thing actually happened.</li>
+<li><strong>Load time:</strong> when your pipeline received it.</li>
+</ol>
+<p>With both, you can measure how late your data really is. Look at the gap between them over a few weeks and you’ll see whether 99% of rows land within an hour or whether there’s a long tail of stragglers. That tells you how big your lookback window should be, instead of picking “3 days” because it felt sensible.</p>
+<p>It also lets you answer an awkward but important question: “what did this report show at the time, and what does it show now?”</p>
+<h2>The accountant in me</h2>
+<p>None of this is new to finance. Month-end has a name for it: cut-off. An invoice dated 30 November that arrives on 4 December still belongs to November, and good close processes expect it. Many teams keep a period open for a few days, or put through an adjustment later, because they know the books aren’t really final the moment the month ends.</p>
+<p>Data pipelines need the same humility. A day isn’t closed just because the clock ticked past midnight. Build in a window for stragglers, make reloads safe, and keep a record of when things actually arrived. Your totals will thank you.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><nav aria-label="Footer"><a href="../../">Home</a><a href="../">Blog</a><a href="../../portfolio/">Portfolio</a><a href="https://www.linkedin.com/in/travis-john-v-47815b55" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/TravisJohn" target="_blank" rel="noopener">GitHub</a><a href="mailto:vtravisjohn@yahoo.com">Email</a></nav><p>© <span id="y">2026</span> Travis John Villanueva · Sydney NSW</p></div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body></html>
