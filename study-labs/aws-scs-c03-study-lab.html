@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0c'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%237A68F0' font-family='sans-serif' font-weight='700'>TV</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>AWS Certified Security – Specialty (SCS-C03)</title>
+<style>
+:root {
+  --bg: #0a0a0c;
+  --card: #111115;
+  --card-2: #17171c;
+  --border: rgba(255, 255, 255, 0.10);
+  --text: #ededf0;
+  --muted: #9a9aa6;
+  --accent: #7A68F0;
+  --accent-soft: #a497ff;
+  --accent-dim: rgba(122, 104, 240, 0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: radial-gradient(900px 500px at 75% -5%, rgba(122, 104, 240, 0.18), transparent 70%), var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+}
+.container { max-width: 980px; margin: 0 auto; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+}
+h1 { font-size: 1.65rem; letter-spacing: -0.02em; }
+.subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 500; color: var(--accent-soft); font-family: "JetBrains Mono", ui-monospace, monospace;
+  background: var(--accent-dim); border: 1px solid rgba(122, 104, 240, 0.45);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button, .btn-link {
+  font-family: inherit;
+  background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color 0.15s, background 0.15s;
+}
+button:hover, .btn-link:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { background: #6a58e6; }
+button.danger:hover { border-color: var(--muted); color: var(--muted); }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+}
+.stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent-soft); margin-top: 4px; }
+.progress-wrap {
+  background: rgba(255, 255, 255, 0.07); border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px;
+}
+.progress-bar {
+  height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease;
+  box-shadow: 0 0 12px rgba(122, 104, 240, 0.35);
+}
+.domain-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.domain-head {
+  padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; cursor: pointer; background: rgba(255,255,255,0.015);
+}
+.domain-title { font-weight: 600; font-size: 1rem; }
+.domain-meta { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.domain-body { padding: 8px 18px 16px; border-top: 1px solid var(--border); }
+.item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.item:last-child { border-bottom: none; }
+.item input[type="checkbox"] {
+  width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+}
+.item-content { flex: 1; }
+.item-label { font-weight: 500; cursor: pointer; display: block; }
+.item.done .item-label { text-decoration: line-through; color: var(--muted); }
+.item-sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+.item-note {
+  width: 100%; margin-top: 6px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: #0a0a0c; color: var(--text);
+  font-size: 0.82rem; resize: vertical; min-height: 30px;
+}
+.item-note:focus { outline: none; border-color: var(--accent); }
+.hub-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px; margin-top: 20px;
+}
+.hub-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.hub-card:hover { border-color: var(--accent); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; font-size: 0.85rem; }
+.topbar a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.topbar a:hover { color: var(--text); }
+.topbar .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 600; }
+.topbar .mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); font: 600 0.68rem "JetBrains Mono", ui-monospace, monospace; color: #fff; }
+.topbar .sep { color: var(--muted); margin: 0 2px; }
+.topbar .crumb { display: inline-flex; align-items: center; gap: 8px; }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.95em; }
+:focus-visible { outline: 2px solid #a497ff; outline-offset: 3px; }
+footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav class="topbar" aria-label="Site">
+    <span class="crumb"><a class="brand" href="../"><span class="mark">TV</span>Travis John</a><span class="sep">/</span><a href="index.html">Study Trackers</a></span>
+  </nav>
+  <header>
+    <div>
+      <span class="badge">Exam Study Tracker</span>
+      <h1>AWS Certified Security – Specialty (SCS-C03)</h1>
+      <p class="subtitle">SCS-C03 exam guide • 6 domains • IAM weighted at 20%</p>
+    </div>
+    <div class="actions">
+      <a class="btn-link" href="index.html">← All Trackers</a>
+      <button class="primary" onclick="exportJSON()">Export JSON</button>
+      <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <button class="danger" onclick="resetProgress()">Reset</button>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Weighted Readiness</div>
+      <div class="stat-value" id="weightedPct">0%</div>
+      <div class="progress-wrap"><div class="progress-bar" id="weightedBar"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Objectives Completed</div>
+      <div class="stat-value" id="doneCount">0 / 0</div>
+      <div class="progress-wrap"><div class="progress-bar" id="doneBar"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Storage Status</div>
+      <div class="stat-value" style="font-size:1.1rem; color: var(--text); margin-top:10px;" id="saveStatus">Saved locally</div>
+      <p class="subtitle" style="font-size:0.78rem; margin-top:6px;">Key: <code>aws_scs_c03_tracker_v1</code></p>
+    </div>
+  </div>
+
+  
+
+  <div id="domainsRoot"></div>
+  <footer>Self-contained tracker • Persists via browser localStorage on a fixed URL/file path • Use Export JSON for backup or cross-device sync.</footer>
+</div>
+
+<script>
+const STORAGE_KEY = "aws_scs_c03_tracker_v1";
+const DOMAINS = [
+  {
+    "name": "Domain 1: Detection",
+    "weight": 16,
+    "items": [
+      {
+        "id": "d1_1",
+        "label": "Design monitoring & alerting solutions",
+        "sub": "GuardDuty, Security Hub, AWS Config, EventBridge rules across accounts/Organizations"
+      },
+      {
+        "id": "d1_2",
+        "label": "Design & implement centralized logging solutions",
+        "sub": "CloudTrail org trails, VPC Flow Logs, S3/CloudWatch Logs, Open Cybersecurity Schema Framework (OCSF) ingestion"
+      },
+      {
+        "id": "d1_3",
+        "label": "Troubleshoot security monitoring, logging & alerting",
+        "sub": "Validate CloudTrail integrity, fix missing logs, tune false positives & alerting pipelines"
+      }
+    ]
+  },
+  {
+    "name": "Domain 2: Incident Response",
+    "weight": 14,
+    "items": [
+      {
+        "id": "d2_1",
+        "label": "Design & test an incident response plan",
+        "sub": "Runbooks, AWS Systems Manager Automation, isolated forensic accounts, tabletop exercises"
+      },
+      {
+        "id": "d2_2",
+        "label": "Respond to security events & automate remediation",
+        "sub": "EventBridge + Lambda auto-remediation, quarantine EC2/IAM credentials, forensic snapshots"
+      },
+      {
+        "id": "d2_3",
+        "label": "Perform root cause analysis & scoping",
+        "sub": "Amazon Detective, Athena log queries, CloudTrail sign-in & API event triage"
+      }
+    ]
+  },
+  {
+    "name": "Domain 3: Infrastructure Security",
+    "weight": 18,
+    "items": [
+      {
+        "id": "d3_1",
+        "label": "Secure network edge services & GenAI workloads",
+        "sub": "CloudFront headers, AWS WAF (incl. 3rd-party rules), Shield Advanced, S3 CORS, GenAI/LLM guardrails (OWASP Top 10 for LLMs)"
+      },
+      {
+        "id": "d3_2",
+        "label": "Secure compute workloads",
+        "sub": "Hardened EC2 AMIs & container images (EC2 Image Builder, Systems Manager), instance profiles, service/execution roles"
+      },
+      {
+        "id": "d3_3",
+        "label": "Design & troubleshoot network security controls",
+        "sub": "Security Groups, NACLs, AWS Network Firewall, Site-to-Site VPN, Direct Connect (MACsec), AWS Verified Access"
+      }
+    ]
+  },
+  {
+    "name": "Domain 4: Identity & Access Management",
+    "weight": 20,
+    "items": [
+      {
+        "id": "d4_1",
+        "label": "Design & troubleshoot authentication strategies",
+        "sub": "IAM Identity Center, SAML 2.0/OIDC federation, Amazon Cognito, MFA & credential lifecycles"
+      },
+      {
+        "id": "d4_2",
+        "label": "Master IAM policy evaluation logic & least privilege",
+        "sub": "Identity vs. resource-based policies, explicit deny, permissions boundaries, session policies, SCPs & RCPs"
+      },
+      {
+        "id": "d4_3",
+        "label": "Manage cross-account access & IAM at scale",
+        "sub": "Cross-account roles, STS AssumeRole, condition keys, IAM Access Analyzer"
+      }
+    ]
+  },
+  {
+    "name": "Domain 5: Data Protection",
+    "weight": 18,
+    "items": [
+      {
+        "id": "d5_1",
+        "label": "Implement data classification & masking",
+        "sub": "Amazon Macie, CloudWatch Logs data protection policies, S3 Object Lock & bucket policies"
+      },
+      {
+        "id": "d5_2",
+        "label": "Design KMS key management & encryption at rest",
+        "sub": "KMS key policies, AWS-generated vs. imported key material, multi-Region keys, CloudHSM custom key stores"
+      },
+      {
+        "id": "d5_3",
+        "label": "Manage encryption in transit, secrets & certificates",
+        "sub": "ACM, AWS Private Certificate Authority, Secrets Manager rotation, Parameter Store, TLS policies"
+      }
+    ]
+  },
+  {
+    "name": "Domain 6: Security Foundations & Governance",
+    "weight": 14,
+    "items": [
+      {
+        "id": "d6_1",
+        "label": "Implement multi-account governance & guardrails",
+        "sub": "AWS Organizations, Control Tower, SCPs, delegated administrator accounts"
+      },
+      {
+        "id": "d6_2",
+        "label": "Manage vulnerability, patch & supply chain risk",
+        "sub": "Amazon Inspector enhanced scanning (ECR/EC2/Lambda), SSM Patch Manager, software supply chain controls"
+      },
+      {
+        "id": "d6_3",
+        "label": "Support compliance, audits & disaster recovery",
+        "sub": "AWS Audit Manager, AWS Artifact, AWS Config conformance packs, AWS Backup vault lock"
+      }
+    ]
+  }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { checked: {}, notes: {} };
+  } catch (e) {
+    return { checked: {}, notes: {} };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById('saveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    document.getElementById('saveStatus').textContent = 'Storage blocked — Export JSON';
+  }
+}
+
+function toggleItem(id) {
+  state.checked[id] = !state.checked[id];
+  saveState();
+  render();
+}
+
+function updateNote(id, val) {
+  state.notes[id] = val;
+  saveState();
+}
+
+function render() {
+  const root = document.getElementById('domainsRoot');
+  root.innerHTML = '';
+  let totalItems = 0, totalDone = 0, weightedSum = 0, totalWeight = 0;
+
+  DOMAINS.forEach(d => {
+    const dTotal = d.items.length;
+    const dDone = d.items.filter(i => state.checked[i.id]).length;
+    const dPct = dTotal ? Math.round((dDone / dTotal) * 100) : 0;
+    totalItems += dTotal;
+    totalDone += dDone;
+    weightedSum += (dTotal ? (dDone / dTotal) : 0) * d.weight;
+    totalWeight += d.weight;
+
+    const card = document.createElement('div');
+    card.className = 'domain-card';
+    card.innerHTML = `
+      <div class="domain-head">
+        <div>
+          <div class="domain-title">${d.name}</div>
+          <div class="progress-wrap" style="width:220px; max-width:55vw; height:6px;">
+            <div class="progress-bar" style="width:${dPct}%"></div>
+          </div>
+        </div>
+        <div class="domain-meta">${d.weight}% weight • ${dDone}/${dTotal} (${dPct}%)</div>
+      </div>
+      <div class="domain-body">
+        ${d.items.map(i => {
+          const isDone = !!state.checked[i.id];
+          const noteVal = (state.notes[i.id] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `
+            <div class="item ${isDone ? 'done' : ''}">
+              <input type="checkbox" id="chk_${i.id}" ${isDone ? 'checked' : ''} onchange="toggleItem('${i.id}')" />
+              <div class="item-content">
+                <label class="item-label" for="chk_${i.id}">${i.label}</label>
+                <div class="item-sub">${i.sub}</div>
+                <textarea class="item-note" placeholder="Add study notes..." oninput="updateNote('${i.id}', this.value)">${noteVal}</textarea>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    root.appendChild(card);
+  });
+
+  const wPct = totalWeight ? Math.round((weightedSum / totalWeight) * 100) : 0;
+  const rawPct = totalItems ? Math.round((totalDone / totalItems) * 100) : 0;
+  document.getElementById('weightedPct').textContent = wPct + '%';
+  document.getElementById('weightedBar').style.width = wPct + '%';
+  document.getElementById('doneCount').textContent = totalDone + ' / ' + totalItems;
+  document.getElementById('doneBar').style.width = rawPct + '%';
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ tracker: STORAGE_KEY, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = STORAGE_KEY + '_progress.json';
+  a.click();
+}
+
+function importJSON(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.tracker !== undefined && parsed.tracker !== STORAGE_KEY) {
+        alert('This file is a backup from a different tracker (\"' + parsed.tracker + '\"), not this one (\"' + STORAGE_KEY + '\"). Import cancelled; your current progress has not been changed.');
+        evt.target.value = '';
+        return;
+      }
+      state = { checked: parsed.checked || {}, notes: parsed.notes || {} };
+      evt.target.value = '';
+      saveState();
+      render();
+    } catch (err) {
+      alert('Invalid JSON file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetProgress() {
+  if (!confirm('Reset all checkboxes and notes for this tracker?')) return;
+  state = { checked: {}, notes: {} };
+  saveState();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

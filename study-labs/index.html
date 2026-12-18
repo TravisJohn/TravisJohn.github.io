@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0c'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%237A68F0' font-family='sans-serif' font-weight='700'>TV</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Certification Study Trackers Hub</title>
+<style>
+:root {
+  --bg: #0a0a0c;
+  --card: #111115;
+  --card-2: #17171c;
+  --border: rgba(255, 255, 255, 0.10);
+  --text: #ededf0;
+  --muted: #9a9aa6;
+  --accent: #7A68F0;
+  --accent-soft: #a497ff;
+  --accent-dim: rgba(122, 104, 240, 0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: radial-gradient(900px 500px at 75% -5%, rgba(122, 104, 240, 0.18), transparent 70%), var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+}
+.container { max-width: 980px; margin: 0 auto; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+}
+h1 { font-size: 1.65rem; letter-spacing: -0.02em; }
+.subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 500; color: var(--accent-soft); font-family: "JetBrains Mono", ui-monospace, monospace;
+  background: var(--accent-dim); border: 1px solid rgba(122, 104, 240, 0.45);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button, .btn-link {
+  font-family: inherit;
+  background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color 0.15s, background 0.15s;
+}
+button:hover, .btn-link:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { background: #6a58e6; }
+button.danger:hover { border-color: var(--muted); color: var(--muted); }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+}
+.stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent-soft); margin-top: 4px; }
+.progress-wrap {
+  background: rgba(255, 255, 255, 0.07); border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px;
+}
+.progress-bar {
+  height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease;
+  box-shadow: 0 0 12px rgba(122, 104, 240, 0.35);
+}
+.domain-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.domain-head {
+  padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; cursor: pointer; background: rgba(255,255,255,0.015);
+}
+.domain-title { font-weight: 600; font-size: 1rem; }
+.domain-meta { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.domain-body { padding: 8px 18px 16px; border-top: 1px solid var(--border); }
+.item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.item:last-child { border-bottom: none; }
+.item input[type="checkbox"] {
+  width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+}
+.item-content { flex: 1; }
+.item-label { font-weight: 500; cursor: pointer; display: block; }
+.item.done .item-label { text-decoration: line-through; color: var(--muted); }
+.item-sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+.item-note {
+  width: 100%; margin-top: 6px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: #0a0a0c; color: var(--text);
+  font-size: 0.82rem; resize: vertical; min-height: 30px;
+}
+.item-note:focus { outline: none; border-color: var(--accent); }
+.hub-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px; margin-top: 20px;
+}
+.hub-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.hub-card:hover { border-color: var(--accent); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; font-size: 0.85rem; }
+.topbar a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.topbar a:hover { color: var(--text); }
+.topbar .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 600; }
+.topbar .mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); font: 600 0.68rem "JetBrains Mono", ui-monospace, monospace; color: #fff; }
+.topbar .sep { color: var(--muted); margin: 0 2px; }
+.topbar .crumb { display: inline-flex; align-items: center; gap: 8px; }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.95em; }
+:focus-visible { outline: 2px solid #a497ff; outline-offset: 3px; }
+footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav class="topbar" aria-label="Site">
+    <a class="brand" href="../"><span class="mark">TV</span>Travis John</a>
+  </nav>
+  <header>
+    <div>
+      <span class="badge">Study Tools</span>
+      <h1>Certification Study Trackers</h1>
+      <p class="subtitle">Open any tracker below. Progress saves automatically in this browser. Use Export JSON and Import JSON in each tracker to back up or move progress between devices.</p>
+    </div>
+  </header>
+
+  <div class="hub-grid">
+    <div class="hub-card">
+      <div>
+        <span class="badge">Microsoft Fabric</span>
+        <h2 style="margin-top:10px; font-size:1.2rem;">DP-700 Data Engineer</h2>
+        <p class="subtitle">3 core domains • Workspace &amp; capacity, ingestion/transformation, monitoring &amp; optimization.</p>
+      </div>
+      <div class="actions">
+        <a class="btn-link" href="dp-700-study-lab.html" style="border-color:var(--accent); color:var(--accent);">Open Tracker →</a>
+      </div>
+    </div>
+
+    <div class="hub-card">
+      <div>
+        <span class="badge">Google Cloud</span>
+        <h2 style="margin-top:10px; font-size:1.2rem;">GCP Professional Data Engineer</h2>
+        <p class="subtitle">5 exam sections • Processing systems, ingestion, storage, analysis &amp; optimization.</p>
+      </div>
+      <div class="actions">
+        <a class="btn-link" href="gcp-pde-study-lab.html" style="border-color:var(--accent); color:var(--accent);">Open Tracker →</a>
+      </div>
+    </div>
+
+    <div class="hub-card">
+      <div>
+        <span class="badge">AWS Security</span>
+        <h2 style="margin-top:10px; font-size:1.2rem;">AWS Security Specialty (SCS-C03)</h2>
+        <p class="subtitle">6 domains • IAM weighted at 20% • Includes OCSF and GenAI security.</p>
+      </div>
+      <div class="actions">
+        <a class="btn-link" href="aws-scs-c03-study-lab.html" style="border-color:var(--accent); color:var(--accent);">Open Tracker →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
